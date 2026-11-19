@@ -220,6 +220,24 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#dafpy.generic_functions.compile_handler">
+<code class="docutils literal notranslate">
+<span class="pre">compile_handler()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#dafpy.generic_functions.compile_report">
+<code class="docutils literal notranslate">
+<span class="pre">compile_report()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#dafpy.generic_functions.inefficient_action_handler">
 <code class="docutils literal notranslate">
 <span class="pre">inefficient_action_handler()
@@ -382,7 +400,12 @@ available. In principle we should put these in a separate
 <span class="pre">TanayLabUtilities.py
 </span>
 </code> wrapper package, but that’s too much of
-a hassle.
+a hassle. Also, the functions for finding what Julia has to compile in the calls of our packages, which use the same
+
+<code class="docutils literal notranslate">
+<span class="pre">AbnormalHandler
+</span>
+</code>.
 </p>
 
 <dl class="py class">
@@ -532,6 +555,191 @@ for details.
 </dd>
 </dl>
 
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="dafpy.generic_functions.compile_handler">
+
+<span class="sig-prename descclassname">
+<span class="pre">dafpy.generic_functions.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">compile_handler
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">handler
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/dafpy/generic_functions.html#compile_handler">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#dafpy.generic_functions.compile_handler" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Specify the 
+<code class="docutils literal notranslate">
+<span class="pre">AbnormalHandler
+</span>
+</code> to use when a call of one of our packages had to compile Julia code (because the
+precompiled workloads don’t cover it yet), and return the previous handler. By default this is
+
+<code class="docutils literal notranslate">
+<span class="pre">AbnormalHandler.WarnHandler
+</span>
+</code>. This applies only while compile tracing is enabled, by setting the
+
+<code class="docutils literal notranslate">
+<span class="pre">METACELLS_TRACE_COMPILE
+</span>
+</code> environment variable before importing any of our packages (see
+
+<a class="reference internal" href="#dafpy.generic_functions.compile_report" title="dafpy.generic_functions.compile_report">
+<code class="xref py py-func docutils literal notranslate">
+<span class="pre">compile_report()
+</span>
+</code>
+</a>); otherwise nothing is checked, and the handler has no effect. An error is raised after
+the call returns, so its result is lost.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>handler
+</strong> (
+<a class="reference internal" href="#dafpy.generic_functions.AbnormalHandler" title="dafpy.generic_functions.AbnormalHandler">
+<em>AbnormalHandler
+</em>
+</a>)
+</p>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>
+<a class="reference internal" href="#dafpy.generic_functions.AbnormalHandler" title="dafpy.generic_functions.AbnormalHandler">
+<em>AbnormalHandler
+</em>
+</a>
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="dafpy.generic_functions.compile_report">
+
+<span class="sig-prename descclassname">
+<span class="pre">dafpy.generic_functions.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">compile_report
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/dafpy/generic_functions.html#compile_report">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#dafpy.generic_functions.compile_report" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Print a report of what Julia had to compile in our packages’ calls, because the precompiled workloads don’t cover
+it yet, and save it as 
+<code class="docutils literal notranslate">
+<span class="pre">report.txt
+</span>
+</code> in the directory of the records. Please send it to us, so we add these cases
+to the workloads.
+</p>
+
+<p>This needs compile tracing, which is enabled by setting the 
+<code class="docutils literal notranslate">
+<span class="pre">METACELLS_TRACE_COMPILE
+</span>
+</code> environment variable before
+importing any of our packages, to a directory to write the records in, or to 
+<code class="docutils literal notranslate">
+<span class="pre">1
+</span>
+</code> for the directory
+
+<code class="docutils literal notranslate">
+<span class="pre">metacells_compiles
+</span>
+</code> in the working directory. In a notebook, put 
+<code class="docutils literal notranslate">
+<span class="pre">%env
+</span> 
+<span class="pre">METACELLS_TRACE_COMPILE=1
+</span>
+</code> in the first
+cell. While it is enabled, each call which compiled is reported by the 
+<a class="reference internal" href="#dafpy.generic_functions.compile_handler" title="dafpy.generic_functions.compile_handler">
+<code class="xref py py-func docutils literal notranslate">
+<span class="pre">compile_handler()
+</span>
+</code>
+</a> (by default, as
+a warning).
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>None
+</p>
+
+</dd>
+
+</dl>
 
 </dd>
 </dl>

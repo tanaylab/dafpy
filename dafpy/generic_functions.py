@@ -1,13 +1,15 @@
 """
 Functions from `TanayLabUtilities <https://tanaylab.github.io/TanayLabUtilities.jl>`__ which it is useful to make
 available. In principle we should put these in a separate ``TanayLabUtilities.py`` wrapper package, but that's too much of
-a hassle.
+a hassle. Also, the functions for finding what Julia has to compile in the calls of our packages, which use the same
+``AbnormalHandler``.
 """
 
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
 # pylint: disable=invalid-name
 
 
+import os
 from sys import stderr
 from sys import stdout
 from typing import TextIO
@@ -18,7 +20,14 @@ from .julia_import import JlEnum
 from .julia_import import _given
 from .julia_import import jl
 
-__all__ = ["AbnormalHandler", "inefficient_action_handler", "LogLevel", "setup_logger"]
+__all__ = [
+    "AbnormalHandler",
+    "compile_handler",
+    "compile_report",
+    "inefficient_action_handler",
+    "LogLevel",
+    "setup_logger",
+]
 
 
 class AbnormalHandler(JlEnum):
@@ -57,6 +66,49 @@ def inefficient_action_handler(handler: AbnormalHandler) -> AbnormalHandler:
     for details.
     """
     return PY_ABNORMAL_HANDLER[jl.DafPy._inefficient_action_handler(JL_ABNORMAL_HANDLER[handler])]  # type: ignore
+
+
+def compile_handler(handler: AbnormalHandler) -> AbnormalHandler:
+    """
+    Specify the ``AbnormalHandler`` to use when a call of one of our packages had to compile Julia code (because the
+    precompiled workloads don't cover it yet), and return the previous handler. By default this is
+    ``AbnormalHandler.WarnHandler``. This applies only while compile tracing is enabled, by setting the
+    ``METACELLS_TRACE_COMPILE`` environment variable before importing any of our packages (see
+    :py:func:`compile_report`); otherwise nothing is checked, and the handler has no effect. An error is raised after
+    the call returns, so its result is lost.
+    """
+    from .compile_tracing import set_handler  # pylint: disable=import-outside-toplevel
+
+    return AbnormalHandler(set_handler(handler.value))
+
+
+def compile_report() -> None:
+    """
+    Print a report of what Julia had to compile in our packages' calls, because the precompiled workloads don't cover
+    it yet, and save it as ``report.txt`` in the directory of the records. Please send it to us, so we add these cases
+    to the workloads.
+
+    This needs compile tracing, which is enabled by setting the ``METACELLS_TRACE_COMPILE`` environment variable before
+    importing any of our packages, to a directory to write the records in, or to ``1`` for the directory
+    ``metacells_compiles`` in the working directory. In a notebook, put ``%env METACELLS_TRACE_COMPILE=1`` in the first
+    cell. While it is enabled, each call which compiled is reported by the :py:func:`compile_handler` (by default, as
+    a warning).
+    """
+    from . import compile_tracing  # pylint: disable=import-outside-toplevel
+
+    directory = compile_tracing.trace_directory()
+    if directory is None or not compile_tracing.is_tracing():
+        print(
+            "Compile tracing is not enabled. To enable it, set METACELLS_TRACE_COMPILE=1 before importing any of our "
+            "packages (in a notebook, put %env METACELLS_TRACE_COMPILE=1 in the first cell, and restart the kernel)."
+        )
+        return
+    text = compile_tracing.report(directory)
+    path = os.path.join(directory, "report.txt")
+    with open(path, "w", encoding="utf8") as file:
+        file.write(text + "\n")
+    print(text)
+    print(f"\nThis report is saved in: {path}")
 
 
 class LogLevel(JlEnum):

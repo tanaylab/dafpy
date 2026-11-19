@@ -75,13 +75,15 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">Functions from `TanayLabUtilities &lt;https://tanaylab.github.io/TanayLabUtilities.jl&gt;`__ which it is useful to make</span>
 <span class="sd">available. In principle we should put these in a separate ``TanayLabUtilities.py`` wrapper package, but that's too much of</span>
-<span class="sd">a hassle.</span>
+<span class="sd">a hassle. Also, the functions for finding what Julia has to compile in the calls of our packages, which use the same</span>
+<span class="sd">``AbnormalHandler``.</span>
 <span class="sd">"""</span>
 
 <span class="c1"># The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.</span>
 <span class="c1"># pylint: disable=invalid-name</span>
 
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stderr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sys</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdout</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextIO</span>
@@ -92,7 +94,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_given</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">jl</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"AbnormalHandler"</span><span class="p">,</span> <span class="s2">"inefficient_action_handler"</span><span class="p">,</span> <span class="s2">"LogLevel"</span><span class="p">,</span> <span class="s2">"setup_logger"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"AbnormalHandler"</span><span class="p">,</span>
+    <span class="s2">"compile_handler"</span><span class="p">,</span>
+    <span class="s2">"compile_report"</span><span class="p">,</span>
+    <span class="s2">"inefficient_action_handler"</span><span class="p">,</span>
+    <span class="s2">"LogLevel"</span><span class="p">,</span>
+    <span class="s2">"setup_logger"</span><span class="p">,</span>
+<span class="p">]</span>
 
 
 <div class="viewcode-block" id="AbnormalHandler">
@@ -136,6 +145,55 @@
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">PY_ABNORMAL_HANDLER</span><span class="p">[</span><span class="n">jl</span><span class="o">.</span><span class="n">DafPy</span><span class="o">.</span><span class="n">_inefficient_action_handler</span><span class="p">(</span><span class="n">JL_ABNORMAL_HANDLER</span><span class="p">[</span><span class="n">handler</span><span class="p">])]</span>  <span class="c1"># type: ignore</span></div>
+
+
+
+<div class="viewcode-block" id="compile_handler">
+<a class="viewcode-back" href="../../generic_functions.html#dafpy.enums.compile_handler">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compile_handler</span><span class="p">(</span><span class="n">handler</span><span class="p">:</span> <span class="n">AbnormalHandler</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbnormalHandler</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Specify the ``AbnormalHandler`` to use when a call of one of our packages had to compile Julia code (because the</span>
+<span class="sd">    precompiled workloads don't cover it yet), and return the previous handler. By default this is</span>
+<span class="sd">    ``AbnormalHandler.WarnHandler``. This applies only while compile tracing is enabled, by setting the</span>
+<span class="sd">    ``METACELLS_TRACE_COMPILE`` environment variable before importing any of our packages (see</span>
+<span class="sd">    :py:func:`compile_report`); otherwise nothing is checked, and the handler has no effect. An error is raised after</span>
+<span class="sd">    the call returns, so its result is lost.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.compile_tracing</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_handler</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="k">return</span> <span class="n">AbnormalHandler</span><span class="p">(</span><span class="n">set_handler</span><span class="p">(</span><span class="n">handler</span><span class="o">.</span><span class="n">value</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="compile_report">
+<a class="viewcode-back" href="../../generic_functions.html#dafpy.enums.compile_report">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compile_report</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Print a report of what Julia had to compile in our packages' calls, because the precompiled workloads don't cover</span>
+<span class="sd">    it yet, and save it as ``report.txt`` in the directory of the records. Please send it to us, so we add these cases</span>
+<span class="sd">    to the workloads.</span>
+
+<span class="sd">    This needs compile tracing, which is enabled by setting the ``METACELLS_TRACE_COMPILE`` environment variable before</span>
+<span class="sd">    importing any of our packages, to a directory to write the records in, or to ``1`` for the directory</span>
+<span class="sd">    ``metacells_compiles`` in the working directory. In a notebook, put ``%env METACELLS_TRACE_COMPILE=1`` in the first</span>
+<span class="sd">    cell. While it is enabled, each call which compiled is reported by the :py:func:`compile_handler` (by default, as</span>
+<span class="sd">    a warning).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_tracing</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="n">directory</span> <span class="o">=</span> <span class="n">compile_tracing</span><span class="o">.</span><span class="n">trace_directory</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">directory</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">compile_tracing</span><span class="o">.</span><span class="n">is_tracing</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Compile tracing is not enabled. To enable it, set METACELLS_TRACE_COMPILE=1 before importing any of our "</span>
+            <span class="s2">"packages (in a notebook, put </span><span class="si">%e</span><span class="s2">nv METACELLS_TRACE_COMPILE=1 in the first cell, and restart the kernel)."</span>
+        <span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">compile_tracing</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="s2">"report.txt"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">This report is saved in: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
 
 

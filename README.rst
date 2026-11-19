@@ -31,6 +31,23 @@ The Python package provides the same API as the Julia package, with the followin
 See the `Python v0.3.0 documentation <https://tanaylab.github.io/dafpy/v0.3.0/html/index.html>`_ and the
 `Julia v0.3.0 documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/index.html>`_ for details.
 
+Reporting slow first runs
+-------------------------
+
+Calls into Julia should be fast from the start, since the code they need is compiled when the package is installed. If
+a call is slow the first time you make it in a session, it probably had to compile code we didn't anticipate. Please
+tell us, so we cover your case too:
+
+1. Set ``METACELLS_TRACE_COMPILE=1`` before importing ``dafpy`` (or any of our packages). In a notebook, put
+   ``%env METACELLS_TRACE_COMPILE=1`` in the first cell, and restart the kernel.
+
+2. Work as usual. Each call which had to compile shows a warning.
+
+3. Call ``dafpy.compile_report()``. It prints a report, and saves it in ``metacells_compiles/report.txt``. Send us that
+   file.
+
+To make such calls errors instead of warnings, call ``dafpy.compile_handler(dafpy.AbnormalHandler.ErrorHandler)``.
+
 Status
 ------
 
