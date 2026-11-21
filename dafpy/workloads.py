@@ -7,11 +7,15 @@ does not compile it again. It is not part of the API, so the package does not im
 
 import os
 import tempfile
+from typing import Dict
 
 import numpy as np
 import scipy.sparse as sp  # type: ignore
 
+from .compile_cases import CASES
+from .compile_data import STORAGES
 from .copies import copy_all
+from .data import DafReader
 from .data import DafWriter
 from .formats import complete_daf
 from .formats import files_daf
@@ -25,9 +29,12 @@ __all__ = ["run_workload"]
 
 def run_workload() -> None:
     """
-    Make the calls of a typical session, on small data in a temporary directory (for internal use).
+    Make the calls of a typical session, on small data in a temporary directory, and every compile case (see
+    ``compile_cases``) (for internal use).
     """
     with tempfile.TemporaryDirectory() as directory:
+        _run_compile_cases(directory)
+
         path = os.path.join(directory, "workload")
         files = files_daf(path, "w+", name="workload")
         assert isinstance(files, DafWriter)
@@ -59,3 +66,16 @@ def run_workload() -> None:
             _ = reader["@ cell : age"]
             viewer(reader, name="view").description()
             copy_all(destination=memory_daf(name="copy"), source=reader)
+
+
+def _run_compile_cases(directory: str) -> None:
+    # Every compile case, each on its storage variant of the data, in a directory of its own.
+    daf_of_storage: Dict[str, DafReader] = {}
+    for case in CASES:
+        daf = daf_of_storage.get(case.storage)
+        if daf is None:
+            storage_directory = os.path.join(directory, case.storage)
+            os.makedirs(storage_directory)
+            daf = STORAGES[case.storage](storage_directory)()
+            daf_of_storage[case.storage] = daf
+        case.call(daf)
