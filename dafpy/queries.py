@@ -474,7 +474,7 @@ def is_axis_query(query: str | Query) -> bool:
     return jl.DataAxesFormats.Queries.is_axis_query(query)
 
 
-def query_axis_name(query: str | Query) -> bool:
+def query_axis_name(query: str | Query) -> str:
     """
     Return the axis name of a query. See the Julia
     `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/queries.html#DataAxesFormats.Queries.query_axis_name>`__

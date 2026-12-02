@@ -69,6 +69,12 @@ function _strip_wrappers(array::AbstractArray)::AbstractArray
     return identity(array)
 end
 
+# Call the `getter` of a set of names, and give the set as a Python `set` of `str`. Python iterating the Julia set
+# itself would run code which the system image holds without native code, so a session would compile it again.
+function _python_set(getter::Function, arguments...; keywords...)::Py
+    return pyset(name for name in getter(arguments...; keywords...)::Set{String})
+end
+
 function _pairify_columns(items::Maybe{AbstractVector})::Maybe{DataAxesFormats.FrameColumns}
     if items == nothing
         return nothing
@@ -140,6 +146,12 @@ function is_matching_dafpy()::Bool
     project_path = joinpath(dirname(pyconvert(String, spec.origin)), "julia", "DafPy", "Project.toml")
     return isfile(project_path) && occursin("uuid = \"$(Base.PkgId(DafPy).uuid)\"", read(project_path, String))
 end
+
+# PythonCall converts each value a Julia call returns to Python. No package below this one keeps the native code of
+# these conversions, so this one does. PythonCall keeps none for its own basic conversions either (e.g. of a `Bool`),
+# and no package above it can add it, so each session compiles those.
+precompile(Tuple{Type{Py}, String})
+precompile(Tuple{Type{Py}, Tuple{Int64}})
 
 @compile_workload begin
     __init__()

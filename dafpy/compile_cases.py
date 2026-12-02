@@ -108,6 +108,10 @@ _READS: List[Tuple[str, Callable[[DafReader], object]]] = [
     ("query", lambda daf: daf["@ cell : age"]),
     ("get_pd_frame", lambda daf: daf.get_pd_frame("cell")),
     ("axis_np_entries", lambda daf: daf.axis_np_entries("cell")),
+    ("axis_np_vector", lambda daf: daf.axis_np_vector("cell")),
+    ("has_axis", lambda daf: daf.has_axis("cell")),
+    ("has_vector", lambda daf: daf.has_vector("cell", "age")),
+    ("vectors_set", lambda daf: sorted(daf.vectors_set("cell"))),
     ("viewer", lambda daf: viewer(daf, name="view").description()),
     ("copy_all", lambda daf: copy_all(destination=memory_daf(name="copy"), source=daf)),
 ]

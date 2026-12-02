@@ -162,7 +162,7 @@ class DafReader(JlObject):
         `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/readers.html#DataAxesFormats.Readers.scalars_set>`__
         for details.
         """
-        return jl.DataAxesFormats.scalars_set(self.jl_obj)
+        return jl.DafPy._python_set(jl.DataAxesFormats.scalars_set, self.jl_obj)
 
     def has_axis(self, axis: str) -> bool:
         """
@@ -178,7 +178,7 @@ class DafReader(JlObject):
         `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/readers.html#DataAxesFormats.Readers.axes_set>`__
         for details.
         """
-        return jl.DataAxesFormats.axes_set(self.jl_obj)
+        return jl.DafPy._python_set(jl.DataAxesFormats.axes_set, self.jl_obj)
 
     def axis_length(self, axis: str) -> int:
         """
@@ -283,7 +283,7 @@ class DafReader(JlObject):
         `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/readers.html#DataAxesFormats.Readers.vectors_set>`__
         for details.
         """
-        return jl.DataAxesFormats.vectors_set(self.jl_obj, axis)
+        return jl.DafPy._python_set(jl.DataAxesFormats.vectors_set, self.jl_obj, axis)
 
     @overload
     def get_np_vector(
@@ -399,8 +399,12 @@ class DafReader(JlObject):
         `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/readers.html#DataAxesFormats.Readers.matrices_set>`__
         for details.
         """
-        return jl.DataAxesFormats.matrices_set(
-            self.jl_obj, rows_axis, columns_axis, **_given(tensors=tensors, relayout=relayout)
+        return jl.DafPy._python_set(
+            jl.DataAxesFormats.matrices_set,
+            self.jl_obj,
+            rows_axis,
+            columns_axis,
+            **_given(tensors=tensors, relayout=relayout),
         )
 
     @overload
