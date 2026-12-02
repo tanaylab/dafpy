@@ -15,13 +15,4 @@ CANARY = CompileCase("canary", "int8_counts", lambda daf: daf.get_np_vector("cel
 #: The cases which still compile, until the workload covers them; it shrinks to empty. A compile shows under the first
 #: case which needs it, so covering one may move a gap to a later case. The test fails if a case here stops compiling,
 #: so it must then be removed.
-KNOWN_GAPS: Set[str] = {
-    "get_np_vector.sparse_bool.memory",
-    "get_np_vector.uint32.files_chain",
-    "get_np_vector.uint32.memory",
-    "get_pd_frame.files_chain",
-    "get_pd_frame.memory",
-    "query.memory",
-    "viewer.files_chain",
-    "viewer.memory",
-}
+KNOWN_GAPS: Set[str] = set()

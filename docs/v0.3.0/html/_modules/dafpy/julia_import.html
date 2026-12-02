@@ -431,7 +431,7 @@
 
     <span class="n">julia_array</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">DafPy</span><span class="o">.</span><span class="n">_strip_wrappers</span><span class="p">(</span><span class="n">julia_array</span><span class="p">)</span>
 
-    <span class="k">try</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">julia_array</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">SparseArrays</span><span class="o">.</span><span class="n">SparseMatrixCSC</span><span class="p">):</span>
         <span class="n">indptr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">julia_array</span><span class="o">.</span><span class="n">colptr</span><span class="p">)</span>
         <span class="n">indptr</span> <span class="o">-=</span> <span class="mi">1</span>
 
@@ -445,8 +445,6 @@
         <span class="n">data</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span> <span class="o">=</span> <span class="n">writeable</span>
 
         <span class="k">return</span> <span class="n">sp</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">((</span><span class="n">data</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">indptr</span><span class="p">),</span> <span class="n">julia_array</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-    <span class="k">except</span><span class="p">:</span>
-        <span class="k">pass</span>
 
     <span class="n">python_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">julia_array</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">python_array</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="s2">"object"</span><span class="p">:</span>
@@ -470,9 +468,10 @@
     <span class="n">writeable</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">names</span><span class="p">(</span><span class="n">jl_frame</span><span class="p">):</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">jl_frame</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Colon</span><span class="p">(),</span> <span class="n">name</span><span class="p">)</span>
-        <span class="n">data</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="n">_from_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">writeable</span><span class="o">=</span><span class="n">writeable</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_from_julia_array</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">names</span><span class="p">(</span><span class="n">jl_frame</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
+        <span class="c1"># The column itself (``frame[:, name]`` would copy it). ``pandas`` copies it into its own frame.</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="n">jl_frame</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_from_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">writeable</span><span class="o">=</span><span class="n">writeable</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 
 

@@ -351,7 +351,7 @@ def _from_julia_array(julia_array: Any, *, writeable: bool = False) -> np.ndarra
 
     julia_array = jl.DafPy._strip_wrappers(julia_array)
 
-    try:
+    if jl.isa(julia_array, jl.SparseArrays.SparseMatrixCSC):
         indptr = np.array(julia_array.colptr)
         indptr -= 1
 
@@ -365,8 +365,6 @@ def _from_julia_array(julia_array: Any, *, writeable: bool = False) -> np.ndarra
         data.flags.writeable = writeable
 
         return sp.csc_matrix((data, indices, indptr), julia_array.shape)
-    except:
-        pass
 
     python_array = np.asarray(julia_array)
     if python_array.dtype == "object":
@@ -390,9 +388,10 @@ def _from_julia_frame(
     writeable: bool = False,
 ) -> pd.DataFrame:
     data: MutableMapping[str, Any] = {}
-    for name in jl.names(jl_frame):
-        value = jl.getindex(jl_frame, jl.Colon(), name)
-        data[str(name)] = _from_julia_array(value, writeable=writeable)
+    for name in _from_julia_array(jl.names(jl_frame)).tolist():
+        # The column itself (``frame[:, name]`` would copy it). ``pandas`` copies it into its own frame.
+        value = jl.getproperty(jl_frame, name)
+        data[name] = _from_julia_array(value, writeable=writeable)
     return pd.DataFrame(data)
 
 

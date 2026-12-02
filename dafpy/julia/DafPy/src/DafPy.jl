@@ -62,8 +62,11 @@ function _strip_wrappers(array::Union{ReadOnlyArray, NamedArrays.NamedArray})::A
     array = parent(array)
     return _strip_wrappers(array)
 end
+# Julia 1.12 keeps the precompiled code of a call only if the code has at least one edge (a call it depends on), or if
+# kept code calls it. Python calls this directly, so `identity` gives it an edge. Then a session doesn't compile it
+# again.
 function _strip_wrappers(array::AbstractArray)::AbstractArray
-    return array
+    return identity(array)
 end
 
 function _pairify_columns(items::Maybe{AbstractVector})::Maybe{DataAxesFormats.FrameColumns}
