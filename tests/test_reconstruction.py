@@ -27,7 +27,8 @@ def test_empty_values() -> None:
         memory.set_vector("cell", "age", [1, 1, 3, 3])
         memory.set_vector("cell", "batch", ["X", "X", "Outliers", "Doublet"])
 
-        dp.unify_empty_vector_values(memory, axis="cell", property="batch", empty_values=empties)
+        batches = dp.unify_empty_vector_values(memory.get_np_vector("cell", "batch"), empty_values=empties)
+        memory.set_vector("cell", "batch", batches, overwrite=True)
         dp.reconstruct_axis(memory, existing_axis="cell", implicit_axis="batch")
 
         # Giving only one of them leaves the other as a batch of its own, which is what tells the cases apart.
@@ -47,14 +48,8 @@ def test_empty_values() -> None:
 
 def test_unify_to_a_type() -> None:
     # A column of measurements is a column of strings because a few of its entries say ``NA``. The type has to reach
-    # Julia as a Julia type, which is the one thing this wrapper does beyond passing its arguments along.
-    memory = dp.memory_daf(name="memory!")
-    memory.add_axis("cell", ["A", "B", "C"])
-    memory.set_vector("cell", "qc", ["23.5", "NA", "24.5"])
-
-    dp.unify_empty_vector_values(memory, axis="cell", property="qc", empty_values="NA", dtype=np.float32)
-
-    values = memory.get_np_vector("cell", "qc")
+    # Julia as a Julia type, which is the one thing this wrapper does beyond converting the values.
+    values = dp.unify_empty_vector_values(["23.5", "NA", "24.5"], empty_values="NA", dtype=np.float32)
     assert values.dtype == np.float32
     assert list(values[[0, 2]]) == [np.float32(23.5), np.float32(24.5)]
     assert np.isnan(values[1])

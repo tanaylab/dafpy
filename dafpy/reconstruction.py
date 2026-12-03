@@ -9,12 +9,17 @@ __all__ = ["connect_axes", "reconstruct_axis", "unify_empty_vector_values"]
 from typing import AbstractSet
 from typing import Collection
 from typing import Mapping
+from typing import Sequence
 from typing import Type
+
+import numpy as np
 
 from .data import DafWriter
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
+from .julia_import import _from_julia_array
 from .julia_import import _given
+from .julia_import import _to_julia_array
 from .julia_import import _to_julia_scalar_or_collection
 from .julia_import import _to_julia_strings_set
 from .julia_import import _to_julia_type
@@ -85,25 +90,23 @@ def connect_axes(
 
 
 def unify_empty_vector_values(
-    dset: DafWriter,
+    values: Sequence[StorageScalar] | np.ndarray,
     *,
-    axis: str,
-    property: str,  # pylint: disable=redefined-builtin
     empty_values: StorageScalar | Collection[StorageScalar],
     dtype: Type | None | DefaultValue = DEFAULT,
     empty_value: StorageScalar | None | DefaultValue = DEFAULT,
-) -> None:
+) -> np.ndarray:
     """
-    Replace every one of the ``empty_values`` of a ``property`` of an ``axis`` with a single ``empty_value``, so that
-    "there is no value here" is spelled one way, converting the property to a ``dtype`` on the way if one is given. See
-    the Julia
-    `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/reconstruction.html#DataAxesFormats.Reconstruction.unify_empty_vector_values!>`__
+    Return the ``values`` with every one of the ``empty_values`` replaced by a single ``empty_value``, so that "there is
+    no value here" is spelled one way, converted to a ``dtype`` on the way if one is given. To clean a stored property,
+    pass it the property's values, and set the property to the result (with ``overwrite=True``). See the Julia
+    `documentation <https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/reconstruction.html#DataAxesFormats.Reconstruction.unify_empty_vector_values>`__
     for details.
     """
-    jl.DataAxesFormats.unify_empty_vector_values_b(
-        dset,
-        axis=axis,
-        property=property,
-        empty_values=_to_julia_scalar_or_collection(empty_values),
-        **_given(dtype=_to_julia_type(dtype), empty_value=empty_value),
+    return _from_julia_array(
+        jl.DataAxesFormats.unify_empty_vector_values(
+            _to_julia_array(values),
+            empty_values=_to_julia_scalar_or_collection(empty_values),
+            **_given(dtype=_to_julia_type(dtype), empty_value=empty_value),
+        )
     )
