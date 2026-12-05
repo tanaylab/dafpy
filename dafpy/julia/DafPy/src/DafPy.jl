@@ -58,14 +58,18 @@ function _optional_julia_vector_names(array::AbstractVector)::Nothing
     return nothing
 end
 
-function _strip_wrappers(array::Union{ReadOnlyArray, NamedArrays.NamedArray})::AbstractArray
-    array = parent(array)
-    return _strip_wrappers(array)
-end
+# The `array` without its read-only and named wrappers, for Python to convert.
+#
+# This loops rather than recursing. With recursion, the code for an outer wrapper type calls the code for the inner one
+# statically, and an image may then keep the inner code inferred only, without native code. Python calls this directly
+# on an inner type too, so a session would compile that code again.
+#
 # Julia 1.12 keeps the precompiled code of a call only if the code has at least one edge (a call it depends on), or if
-# kept code calls it. Python calls this directly, so `identity` gives it an edge. Then a session doesn't compile it
-# again.
+# kept code calls it. For an array without wrappers, `identity` gives it an edge.
 function _strip_wrappers(array::AbstractArray)::AbstractArray
+    while array isa Union{ReadOnlyArray, NamedArrays.NamedArray}
+        array = parent(array)
+    end
     return identity(array)
 end
 

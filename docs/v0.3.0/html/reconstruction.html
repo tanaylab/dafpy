@@ -968,7 +968,7 @@ for details.
 </span>
 <em class="sig-param">
 <span class="n">
-<span class="pre">dset
+<span class="pre">values
 </span>
 </span>
 </em>, 
@@ -978,18 +978,6 @@ for details.
 <span class="pre">*
 </span>
 </abbr>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">axis
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">property
-</span>
 </span>
 </em>, 
 <em class="sig-param">
@@ -1039,31 +1027,31 @@ for details.
 </dt>
 
 <dd>
-<p>Replace every one of the 
+<p>Return the 
+<code class="docutils literal notranslate">
+<span class="pre">values
+</span>
+</code> with every one of the 
 <code class="docutils literal notranslate">
 <span class="pre">empty_values
 </span>
-</code> of a 
-<code class="docutils literal notranslate">
-<span class="pre">property
-</span>
-</code> of an 
-<code class="docutils literal notranslate">
-<span class="pre">axis
-</span>
-</code> with a single 
+</code> replaced by a single 
 <code class="docutils literal notranslate">
 <span class="pre">empty_value
 </span>
-</code>, so that
-“there is no value here” is spelled one way, converting the property to a 
+</code>, so that “there is
+no value here” is spelled one way, converted to a 
 <code class="docutils literal notranslate">
 <span class="pre">dtype
 </span>
-</code> on the way if one is given. See
-the Julia
+</code> on the way if one is given. To clean a stored property,
+pass it the property’s values, and set the property to the result (with 
+<code class="docutils literal notranslate">
+<span class="pre">overwrite=True
+</span>
+</code>). See the Julia
 
-<a class="reference external" href="https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/reconstruction.html#DataAxesFormats.Reconstruction.unify_empty_vector_values!">documentation
+<a class="reference external" href="https://tanaylab.github.io/DataAxesFormats.jl/v0.3.0/reconstruction.html#DataAxesFormats.Reconstruction.unify_empty_vector_values">documentation
 </a>
 for details.
 </p>
@@ -1080,29 +1068,71 @@ for details.
 
 <li>
 <p>
-<strong>dset
+<strong>values
 </strong> (
-<a class="reference internal" href="data.html#dafpy.data.DafWriter" title="dafpy.data.DafWriter">
-<em>DafWriter
+<em>Sequence
 </em>
-</a>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>axis
-</strong> (
+<em>[
+</em>
+<em>bool
+</em>
+<em> | 
+</em>
+<em>int
+</em>
+<em> | 
+</em>
+<em>float
+</em>
+<em> | 
+</em>
+<em>int8
+</em>
+<em> | 
+</em>
+<em>int16
+</em>
+<em> | 
+</em>
+<em>int32
+</em>
+<em> | 
+</em>
+<em>int64
+</em>
+<em> | 
+</em>
+<em>uint8
+</em>
+<em> | 
+</em>
+<em>uint16
+</em>
+<em> | 
+</em>
+<em>uint32
+</em>
+<em> | 
+</em>
+<em>uint64
+</em>
+<em> | 
+</em>
+<em>float32
+</em>
+<em> | 
+</em>
+<em>float64
+</em>
+<em> | 
+</em>
 <em>str
-</em>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>property
-</strong> (
-<em>str
+</em>
+<em>] 
+</em>
+<em>| 
+</em>
+<em>ndarray
 </em>)
 </p>
 </li>
@@ -1326,7 +1356,9 @@ for details.
 </dt>
 
 <dd class="field-even">
-<p>None
+<p>
+<em>ndarray
+</em>
 </p>
 
 </dd>
