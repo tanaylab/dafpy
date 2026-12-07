@@ -149,6 +149,17 @@ def test_to_julia_array_of_strings() -> None:
         assert [str(entry) for entry in converted] == ["a", "b"]
 
 
+def test_empty_strings_are_empty_in_julia() -> None:
+    is_empty_per_entry = jl.seval("strings -> Bool[isempty(text) for text in strings]")
+    for value in (
+        np.array(["a", "", "bc"]),
+        np.array(["a", "", "bc"], dtype=object),
+        np.array([b"a", b"", b"bc"]),
+        pd.Series(["a", "", "bc"]),
+    ):
+        assert list(is_empty_per_entry(_to_julia_array(value))) == [False, True, False], f"for: {type(value)}"
+
+
 def test_to_julia_array_of_numbers() -> None:
     converted = _to_julia_array(np.array([1, 2], dtype=object))
     assert converted.dtype == np.int64

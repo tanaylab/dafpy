@@ -27,6 +27,15 @@ for name in readdir(DAFPY_DIRECTORY)
     end
 end
 
+# A vector of strings from Python holds PythonCall's `StaticString`s, each padded with zeros to the longest one.
+# PythonCall counts the padding in their `ncodeunits`, so `Base.isempty` is false for an empty one. Our code tests
+# strings with `isempty`, so this defines it for them, unless PythonCall (or another package) already does it right.
+# `SomeGraphsPy` does the same, for sessions without `DafPy`, with a narrower signature: identical methods in two
+# packages fail the precompilation of any package which uses both.
+if !isempty(PythonCall.Utils.StaticString{UInt32, 1}(""))
+    Base.isempty(text::PythonCall.Utils.StaticString) = iterate(text) === nothing
+end
+
 function _inefficient_action_handler(new_handler::AbnormalHandler)::AbnormalHandler
     old_handler = TanayLabUtilities.MatrixLayouts.GLOBAL_INEFFICIENT_ACTION_HANDLER
     TanayLabUtilities.MatrixLayouts.GLOBAL_INEFFICIENT_ACTION_HANDLER = new_handler
