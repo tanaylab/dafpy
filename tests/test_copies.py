@@ -99,6 +99,7 @@ def test_copies_keywords() -> None:
         eltype=np.float32,
         bestify=True,
         min_sparse_saving_fraction=0.1,
+        min_sparse_saving_kb=0,
     )
     copied_umis = destination.get_np_matrix("gene", "cell", "UMIs")
     assert isinstance(copied_umis, sp.csc_matrix)
