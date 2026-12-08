@@ -541,6 +541,40 @@ def test_writer_keywords() -> None:
     assert memory.has_matrix("gene", "cell", "UMIs", relayout=False)
 
 
+@pytest.mark.parametrize("format_data", FORMATS)
+def test_failed_empty_properties(format_data: Tuple[str, Callable[[], Tuple[dp.DafWriter, str]]]) -> None:
+    _format_name, create_empty = format_data
+
+    daf, _extra = create_empty()
+    daf.add_axis("cell", ["A", "B"])
+    daf.add_axis("gene", ["X", "Y", "Z"])
+
+    with assert_raises("failed fill"):
+        with daf.empty_dense_vector("cell", "foo", np.float32):
+            raise ValueError("failed fill")
+    assert not daf.has_vector("cell", "foo")
+
+    with assert_raises("failed fill"):
+        with daf.empty_sparse_vector("cell", "foo", np.float32, 1, np.int8):
+            raise ValueError("failed fill")
+    assert not daf.has_vector("cell", "foo")
+
+    with assert_raises("failed fill"):
+        with daf.empty_dense_matrix("cell", "gene", "UMIs", np.float32):
+            raise ValueError("failed fill")
+    assert not daf.has_matrix("cell", "gene", "UMIs", relayout=False)
+    assert not daf.has_matrix("gene", "cell", "UMIs", relayout=False)
+
+    with assert_raises("failed fill"):
+        with daf.empty_sparse_matrix("cell", "gene", "UMIs", np.float32, 1, np.int8):
+            raise ValueError("failed fill")
+    assert not daf.has_matrix("cell", "gene", "UMIs", relayout=False)
+    assert not daf.has_matrix("gene", "cell", "UMIs", relayout=False)
+
+    daf.set_vector("cell", "foo", [1.5, 2.5])
+    assert np.all(daf.get_np_vector("cell", "foo") == np.array([1.5, 2.5]))
+
+
 def test_chains() -> None:
     first_writer = dp.memory_daf(name="first!")
     first_writer.set_scalar("version", 1.0)

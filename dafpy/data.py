@@ -871,6 +871,9 @@ class DafWriter(DafReader):
         try:
             yield _from_julia_array(vector, writeable=True)
             jl.DataAxesFormats.filled_empty_dense_vector_b(self.jl_obj, axis, name, vector, cache_group)
+        except BaseException:
+            jl.DataAxesFormats.delete_failed_vector_b(self.jl_obj, axis, name)
+            raise
         finally:
             jl.DataAxesFormats.end_data_write_lock(self.jl_obj)
 
@@ -910,6 +913,9 @@ class DafWriter(DafReader):
         try:
             yield (_from_julia_array(nzind, writeable=True), _from_julia_array(nzval, writeable=True))
             jl.DataAxesFormats.filled_empty_sparse_vector_b(self.jl_obj, axis, name, nzind, nzval, cache_group)
+        except BaseException:
+            jl.DataAxesFormats.delete_failed_vector_b(self.jl_obj, axis, name)
+            raise
         finally:
             jl.DataAxesFormats.end_data_write_lock(self.jl_obj)
 
@@ -992,6 +998,11 @@ class DafWriter(DafReader):
             jl.DataAxesFormats.filled_empty_dense_matrix_b(
                 self.jl_obj, rows_axis, columns_axis, name, matrix, cache_group, **_given(relayout=relayout)
             )
+        except BaseException:
+            jl.DataAxesFormats.delete_failed_matrix_b(
+                self.jl_obj, rows_axis, columns_axis, name, **_given(relayout=relayout)
+            )
+            raise
         finally:
             jl.DataAxesFormats.end_data_write_lock(self.jl_obj)
 
@@ -1049,6 +1060,11 @@ class DafWriter(DafReader):
                 cache_group,
                 **_given(relayout=relayout),
             )
+        except BaseException:
+            jl.DataAxesFormats.delete_failed_matrix_b(
+                self.jl_obj, rows_axis, columns_axis, name, **_given(relayout=relayout)
+            )
+            raise
         finally:
             jl.DataAxesFormats.end_data_write_lock(self.jl_obj)
 
