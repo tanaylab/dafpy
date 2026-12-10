@@ -178,7 +178,11 @@ precompile(Tuple{Type{Py}, Tuple{Int64}})
     end
     # While this is precompiled, `dafpy` cannot import it into Julia's `Main`, so it is handed over here instead.
     pysetattr(pyimport("builtins"), "_dafpy_glue", Py(DafPy))
-    pyexec("from dafpy.workloads import run_workload\nrun_workload()", pydict())
+    # Debug logging of `Daf` makes progress meters, so its loops compile for them, and a user's session (without debug
+    # logging) compiles them again. So the workload always runs without it, whoever installs the package.
+    withenv("JULIA_DEBUG" => nothing) do
+        return pyexec("from dafpy.workloads import run_workload\nrun_workload()", pydict())
+    end
 end
 
 end  # module
