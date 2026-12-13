@@ -62,7 +62,8 @@ JL_MERGE_ACTION = {
 MergeData = Mapping[PropertyKey, MergeAction]
 
 
-def concatenate(  # pylint: disable=too-many-positional-arguments
+def concatenate(
+    *,
     destination: DafWriter,
     axis: str | Sequence[str],
     sources: Sequence[DafReader],
@@ -95,9 +96,9 @@ def concatenate(  # pylint: disable=too-many-positional-arguments
         prefixed_data = jl.DafPy._sets_vector([_to_julia_strings_set(names_of_source) for names_of_source in prefixed])
 
     jl.DataAxesFormats.concatenate_b(
-        destination,
-        _to_julia_array(axis),
-        jl.pyconvert(jl.DafPy._DafReadersVector, np.array(sources)),
+        destination=destination,
+        axis=_to_julia_array(axis),
+        sources=jl.pyconvert(jl.DafPy._DafReadersVector, np.array(sources)),
         **_given(
             names=_to_julia_array(names),
             dataset_axis=dataset_axis,

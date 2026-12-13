@@ -21,7 +21,7 @@ def test_prefixed() -> None:
             source.set_vector("cell", "kind", ["x", "y"])
 
         destination = dp.memory_daf(name="destination!")
-        dp.concatenate(destination, "cell", sources, prefixed=prefixed)
+        dp.concatenate(destination=destination, axis="cell", sources=sources, prefixed=prefixed)
 
         # Prefixing makes each value unique to the data set it came from, which is what asks for the conversion.
         assert list(destination.get_np_vector("cell", "kind")) == [
@@ -40,7 +40,7 @@ def test_concatenate() -> None:  # pylint: disable=too-many-statements
     sources[1].set_scalar("version", 2)
 
     destination = dp.memory_daf(name="destination!")
-    dp.concatenate(destination, "cell", sources, merge={"version": dp.MergeAction.CollectAxis})
+    dp.concatenate(destination=destination, axis="cell", sources=sources, merge={"version": dp.MergeAction.CollectAxis})
     assert destination.description() == dedent("""
             name: destination!
             type: MemoryDaf
@@ -55,7 +55,7 @@ def test_concatenate() -> None:  # pylint: disable=too-many-statements
             """)[1:]
 
     destination = dp.memory_daf(name="destination!")
-    dp.concatenate(destination, "cell", sources)
+    dp.concatenate(destination=destination, axis="cell", sources=sources)
     assert destination.description() == dedent("""
             name: destination!
             type: MemoryDaf
