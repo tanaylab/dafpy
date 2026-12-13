@@ -141,7 +141,8 @@
 
 <div class="viewcode-block" id="concatenate">
 <a class="viewcode-back" href="../../concat.html#dafpy.concat.concatenate">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">concatenate</span><span class="p">(</span>  <span class="c1"># pylint: disable=too-many-positional-arguments</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">concatenate</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
     <span class="n">destination</span><span class="p">:</span> <span class="n">DafWriter</span><span class="p">,</span>
     <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">sources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">DafReader</span><span class="p">],</span>
@@ -174,9 +175,9 @@
         <span class="n">prefixed_data</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">DafPy</span><span class="o">.</span><span class="n">_sets_vector</span><span class="p">([</span><span class="n">_to_julia_strings_set</span><span class="p">(</span><span class="n">names_of_source</span><span class="p">)</span> <span class="k">for</span> <span class="n">names_of_source</span> <span class="ow">in</span> <span class="n">prefixed</span><span class="p">])</span>
 
     <span class="n">jl</span><span class="o">.</span><span class="n">DataAxesFormats</span><span class="o">.</span><span class="n">concatenate_b</span><span class="p">(</span>
-        <span class="n">destination</span><span class="p">,</span>
-        <span class="n">_to_julia_array</span><span class="p">(</span><span class="n">axis</span><span class="p">),</span>
-        <span class="n">jl</span><span class="o">.</span><span class="n">pyconvert</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">DafPy</span><span class="o">.</span><span class="n">_DafReadersVector</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sources</span><span class="p">)),</span>
+        <span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span>
+        <span class="n">axis</span><span class="o">=</span><span class="n">_to_julia_array</span><span class="p">(</span><span class="n">axis</span><span class="p">),</span>
+        <span class="n">sources</span><span class="o">=</span><span class="n">jl</span><span class="o">.</span><span class="n">pyconvert</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">DafPy</span><span class="o">.</span><span class="n">_DafReadersVector</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sources</span><span class="p">)),</span>
         <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
             <span class="n">names</span><span class="o">=</span><span class="n">_to_julia_array</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
             <span class="n">dataset_axis</span><span class="o">=</span><span class="n">dataset_axis</span><span class="p">,</span>
