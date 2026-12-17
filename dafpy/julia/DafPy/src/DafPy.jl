@@ -60,11 +60,27 @@ end
 
 const _DafReadersVector = Vector{DafReader}
 
-function _optional_julia_vector_names(vector::NamedArrays.NamedVector)::AbstractVector
-    return names(vector, 1)
+# The names of the entries along the `dimension` of the `result` of a query of the `daf`, for Python, or `nothing` if
+# the result has no names. A result along a whole axis shares the axis's dict, so this gives the axis's cached vector
+# of names. A result along part of an axis has a dict of its own, whose names are collected. The lengths are compared
+# first, so such a result never makes the daf build the whole axis's dict.
+function _query_names(daf::DafReader, result::NamedArrays.NamedArray, dimension::Integer)::AbstractVector
+    return _dimension_names(daf, result.dimnames[dimension], result.dicts[dimension])
 end
-function _optional_julia_vector_names(array::AbstractVector)::Nothing
+function _query_names(::DafReader, ::AbstractArray, ::Integer)::Nothing
     return nothing
+end
+
+# The names of the `dict` of a dimension named `axis`. A dimension may be named by a symbol rather than by an axis.
+function _dimension_names(daf::DafReader, axis::AbstractString, dict::AbstractDict)::AbstractVector
+    if has_axis(daf, axis) && axis_length(daf, axis) == length(dict) && axis_dict(daf, axis) === dict
+        return axis_vector(daf, axis)
+    else
+        return collect(keys(dict))
+    end
+end
+function _dimension_names(::DafReader, ::Any, dict::AbstractDict)::AbstractVector
+    return collect(keys(dict))
 end
 
 # The `array` without its read-only and named wrappers, for Python to convert.

@@ -14,6 +14,7 @@ import scipy.sparse as sp  # type: ignore
 
 import dafpy as dp
 from dafpy import parse_query as q
+from dafpy.julia_import import jl
 
 
 @pytest.mark.parametrize(
@@ -276,3 +277,25 @@ def test_escape_value() -> None:
 def test_full_vector_query() -> None:
     # An axis query and a suffix query for a property become the query for that property of that axis.
     assert str(dp.full_vector_query("@ cell", ": age")) == "@ cell : age"
+
+
+def test_pandas_query_names() -> None:
+    # A pandas query along a whole axis is indexed by the axis's own cached names, and one along part of an axis by the
+    # names of its entries.
+    daf = dp.memory_daf(name="test!")
+    daf.add_axis("cell", ["A", "B", "C"])
+    daf.add_axis("gene", ["X", "Y"])
+    daf.set_vector("cell", "age", [1.0, 2.0, 3.0])
+    daf.set_matrix("gene", "cell", "UMIs", np.array([[1, 2], [3, 4], [5, 6]]).transpose())
+
+    assert list(daf.get_pd_query("@ cell : age").index) == ["A", "B", "C"]  # type: ignore
+    assert list(daf.get_pd_query("@ cell [ age > 1 ] : age").index) == ["B", "C"]  # type: ignore
+
+    frame = daf.get_pd_query("@ cell [ age > 1 ] @ gene :: UMIs")
+    assert list(frame.index) == ["B", "C"]  # type: ignore
+    assert list(frame.columns) == ["X", "Y"]  # type: ignore
+
+    result = jl.DataAxesFormats.Queries.get_query(daf.jl_obj, "@ cell : age")
+    names = jl.DafPy._query_names(daf.jl_obj, result, 1)
+    is_same = jl.seval("(left, right) -> left === right")
+    assert is_same(names, jl.DataAxesFormats.axis_vector(daf.jl_obj, "cell"))

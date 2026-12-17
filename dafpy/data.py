@@ -622,13 +622,13 @@ class DafReader(JlObject):
             assert 1 <= values.ndim <= 2
             if values.ndim == 1:
                 result = pd.Series(
-                    values, index=_from_julia_array(jl.DafPy._optional_julia_vector_names(result)), copy=False
+                    values, index=_from_julia_array(jl.DafPy._query_names(self.jl_obj, result, 1)), copy=False
                 )
             else:
                 result = pd.DataFrame(
                     values,
-                    index=_from_julia_array(jl.names(result, 1)),
-                    columns=_from_julia_array(jl.names(result, 2)),
+                    index=_from_julia_array(jl.DafPy._query_names(self.jl_obj, result, 1)),
+                    columns=_from_julia_array(jl.DafPy._query_names(self.jl_obj, result, 2)),
                 )
         return result
 

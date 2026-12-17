@@ -32,11 +32,11 @@ from dafpy.julia_import import jl
 HELPER_NAMES = (
     "_DafReadersVector",
     "_inefficient_action_handler",
-    "_optional_julia_vector_names",
     "_pairify_axes",
     "_pairify_columns",
     "_pairify_data",
     "_pairify_merge",
+    "_query_names",
     "_strip_wrappers",
     "_to_daf_readers",
     "_to_frame",

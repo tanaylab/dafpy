@@ -64,6 +64,8 @@ def run_workload() -> None:
             reader.get_np_matrix("gene", "cell", "UMIs")
             reader.get_pd_matrix("gene", "cell", "is_high")
             _ = reader["@ cell : age"]
+            _ = reader.get_pd_query("@ cell : age")
+            _ = reader.get_pd_query("@ cell [ age > 1 ] @ gene :: UMIs")
             viewer(reader, name="view").description()
             copy_all(destination=memory_daf(name="copy"), source=reader)
 
